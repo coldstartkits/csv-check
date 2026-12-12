@@ -33,9 +33,9 @@ Field meanings, expected column names, duplicate ids, dates, or whether the targ
 
 Look at the export again rather than patching the CSV. Padding a short row or stripping a quoted line break changes the data; usually the export is wrong, or two exports were joined.
 
-## No product behind it
+## Free, and no product behind it
 
-There is nothing to buy. This is the checker we run on our own exports, published because a ragged CSV is a boring way to lose an afternoon. No account, no email, MIT.
+This is the whole tool, not a sample of one. There is nothing to buy, no account and no email. It is the checker we run on our own exports, published under the MIT licence because a ragged CSV is a boring way to lose an afternoon.
 
 ## Licence
 
