@@ -55,7 +55,13 @@ def main(argv):
         if args[i] == "--json":
             as_json = True; i += 1
         elif args[i] == "--max-report" and i + 1 < len(args):
-            max_report = int(args[i + 1]); i += 2
+            try:
+                max_report = int(args[i + 1])
+            except ValueError:
+                print("--max-report needs a whole number, got %r" % args[i + 1],
+                      file=sys.stderr)
+                return 2
+            i += 2
         elif args[i] in ("-h", "--help"):
             print(__doc__.strip()); return 0
         elif args[i].startswith("-"):
