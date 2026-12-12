@@ -2,6 +2,8 @@
 
 Is this CSV well formed enough to import? One file, standard library only, no install.
 
+For anyone about to load an export into a database, a spreadsheet or a warehouse, who would rather find the ragged row here than halfway through the import.
+
 ```
 python3 check_csv.py export.csv
 ```
