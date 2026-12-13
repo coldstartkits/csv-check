@@ -13,6 +13,51 @@ def sample(name):
     return os.path.join(SAMPLES, name)
 
 
+class DelimiterTest(unittest.TestCase):
+    def check(self, text, **kwargs):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "data.csv")
+            with open(path, "w", encoding="utf-8", newline="") as handle:
+                handle.write(text)
+            return check_csv.check(path, **kwargs)
+
+    def test_semicolon_export_is_read_as_semicolons(self):
+        result = self.check("a;b;c\n1;2\n3;4;5\n")
+        self.assertEqual(result["delimiter"], ";")
+        self.assertEqual(len(result["header"]), 3)
+        self.assertEqual(len(result["mismatches"]), 1)
+
+    def test_tab_export_is_read_as_tabs(self):
+        result = self.check("a\tb\tc\n1\t2\n")
+        self.assertEqual(result["delimiter"], "\t")
+        self.assertEqual(len(result["header"]), 3)
+        self.assertEqual(len(result["mismatches"]), 1)
+
+    def test_pipe_export_is_read_as_pipes(self):
+        result = self.check("a|b|c\n1|2\n")
+        self.assertEqual(result["delimiter"], "|")
+        self.assertEqual(len(result["mismatches"]), 1)
+
+    def test_a_comma_file_is_never_reinterpreted(self):
+        result = self.check('a,b,c\n1,"x;y;z",3\n')
+        self.assertEqual(result["delimiter"], ",")
+        self.assertEqual(result["mismatches"], [])
+
+    def test_a_plain_header_is_read_as_commas(self):
+        result = self.check("a,b,c\n1,2,3\n")
+        self.assertEqual(result["delimiter"], ",")
+
+    def test_delimiter_can_be_forced(self):
+        result = self.check("a;b;c\n1;2;3\n", delimiter=",")
+        self.assertEqual(result["delimiter"], ",")
+        self.assertEqual(len(result["header"]), 1)
+
+    def test_bad_delimiter_exits_two(self):
+        code = check_csv.main(["check_csv.py", "x.csv", "--delimiter", "xx"])
+        self.assertEqual(code, 2)
+
+
 class CheckCsvTest(unittest.TestCase):
     def test_clean_file_matches_header(self):
         r = check_csv.check(sample("clean.csv"))
