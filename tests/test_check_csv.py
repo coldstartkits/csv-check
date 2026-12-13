@@ -76,6 +76,16 @@ class CheckCsvTest(unittest.TestCase):
         self.assertEqual(r["records"], 2)
         self.assertEqual(r["mismatches"], [])
 
+    def test_the_line_number_survives_a_quoted_break_earlier_in_the_file(self):
+        # The README's claim is that the line you get is the line of the record
+        # that is actually short, and this is the case where counting lines gets
+        # it wrong: a quoted field above the bad record spans three physical
+        # lines, so the short record sits on line 4, not line 3.
+        r = check_csv.check(sample("quoted-break-short.csv"))
+        self.assertEqual(len(r["mismatches"]), 1)
+        self.assertEqual(r["mismatches"][0]["line"], 4)
+        self.assertEqual(r["records"], 2)
+
     def test_repeated_header_is_reported(self):
         r = check_csv.check(sample("repeated-header.csv"))
         self.assertEqual(r["repeated_header_rows"], [3])

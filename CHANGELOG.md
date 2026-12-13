@@ -18,3 +18,13 @@ Added:
 Unchanged:
 
 - The width check, the repeated-header check, the output format for comma-separated files, and the exit codes.
+
+## v1.0.1 - 2026-12-13
+
+No change to the tool. One test now proves the claim the README leads with.
+
+Added:
+
+- A sample where a quoted field spans two physical lines above a short record, and a test asserting the reported line is 4, not 3. The README says "the line number you get is the line of the record that is actually short", and that is exactly the case where counting lines gets it wrong. Every existing test would have passed if the tool reported the wrong line here.
+
+- 14 tests, up from 13.
