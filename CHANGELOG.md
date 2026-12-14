@@ -28,3 +28,13 @@ Added:
 - A sample where a quoted field spans two physical lines above a short record, and a test asserting the reported line is 4, not 3. The README says "the line number you get is the line of the record that is actually short", and that is exactly the case where counting lines gets it wrong. Every existing test would have passed if the tool reported the wrong line here.
 
 - 14 tests, up from 13.
+
+## v1.0.2 - 2026-12-14
+
+The first line's three claims are now checked.
+
+Added:
+
+- The README says "One file, standard library only, no install". A second module or an import of a third-party package would have gone unnoticed until someone ran it on a machine without that package. Two tests now check it: one that the repository holds exactly one Python file, and one that every import in it is in the standard library. The second skips itself on Python before 3.10, where sys.stdlib_module_names does not exist, and CI runs 3.12 as well.
+
+- 16 tests, up from 14.

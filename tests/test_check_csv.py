@@ -100,5 +100,37 @@ class CheckCsvTest(unittest.TestCase):
         self.assertEqual(check_csv.main(["check_csv.py"]), 2)
 
 
+class TheShapeOfTheTool(unittest.TestCase):
+    """The README says "One file, standard library only, no install".
+
+    That is three claims a stranger relies on before running anything, and
+    nothing checked them: a second module or an import of requests would have
+    gone unnoticed until someone tried it on a machine without the package.
+    """
+
+    def setUp(self):
+        self.root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+
+    def test_it_is_one_python_file(self):
+        modules = [name for name in os.listdir(self.root)
+                   if name.endswith(".py")]
+        self.assertEqual(modules, ["check_csv.py"])
+
+    def test_it_imports_only_the_standard_library(self):
+        import ast
+        import sys
+        if not hasattr(sys, "stdlib_module_names"):
+            self.skipTest("sys.stdlib_module_names arrived in Python 3.10")
+        tree = ast.parse(open(os.path.join(self.root, "check_csv.py"), encoding="utf-8").read())
+        names = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                names.update(alias.name.split(".")[0] for alias in node.names)
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                names.add(node.module.split(".")[0])
+        outside = sorted(name for name in names if name not in sys.stdlib_module_names)
+        self.assertEqual(outside, [])
+
+
 if __name__ == "__main__":
     unittest.main()
